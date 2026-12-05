@@ -33,6 +33,13 @@ const rawTarget = CRASH_LOW + RETRACEMENT * crashLeg; // 49,631.2
 // Round to the nearest $100 so the level reads like a real market level.
 const target = Math.round(rawTarget / 100) * 100; // 49,600
 
+// Guard: a bounce target must sit inside the crash leg — above the flush
+// low it bounces from, below the pre-crash high it retraces toward.
+// (Catches a bad RETRACEMENT or bad level before it becomes the entry.)
+if (!Number.isFinite(target) || target <= CRASH_LOW || target >= CRASH_HIGH) {
+  throw new Error(`target ${target} is outside the crash leg`);
+}
+
 // --- Format helpers ------------------------------------------------------
 function usd(n: number): string {
   return "$" + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
